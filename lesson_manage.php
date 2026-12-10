@@ -37,10 +37,12 @@ if ($action === 'add') {
         echo json_encode(['success' => false, 'message' => 'Titel noetig.']); exit;
     }
     $q = ($question === '') ? null : $question;
+    $lz = trim($_POST['lernziele'] ?? '');
+    $lz = ($lz === '') ? null : $lz;
     $ft = posted_form_type();
     $code = gen_lesson_code($conn);
-    $stmt = $conn->prepare("INSERT INTO lessons (teacher_id, code, title, feedback_question, form_type) VALUES (?, ?, ?, ?, ?)");
-    $stmt->bind_param('issss', $me, $code, $title, $q, $ft);
+    $stmt = $conn->prepare("INSERT INTO lessons (teacher_id, code, title, feedback_question, lernziele, form_type) VALUES (?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param('isssss', $me, $code, $title, $q, $lz, $ft);
     $ok = $stmt->execute();
     $stmt->close();
     echo json_encode($ok ? ['success' => true, 'code' => $code] : ['success' => false, 'message' => 'Fehler.']);
@@ -56,9 +58,11 @@ if ($action === 'edit') {
         echo json_encode(['success' => false, 'message' => 'Titel noetig.']); exit;
     }
     $q = ($question === '') ? null : $question;
+    $lz = trim($_POST['lernziele'] ?? '');
+    $lz = ($lz === '') ? null : $lz;
     $ft = posted_form_type();
-    $stmt = $conn->prepare("UPDATE lessons SET title = ?, feedback_question = ?, form_type = ? WHERE id = ? AND teacher_id = ?");
-    $stmt->bind_param('sssii', $title, $q, $ft, $id, $me);
+    $stmt = $conn->prepare("UPDATE lessons SET title = ?, feedback_question = ?, lernziele = ?, form_type = ? WHERE id = ? AND teacher_id = ?");
+    $stmt->bind_param('ssssii', $title, $q, $lz, $ft, $id, $me);
     $ok = $stmt->execute();
     $stmt->close();
     echo json_encode($ok ? ['success' => true] : ['success' => false, 'message' => 'Fehler.']);
